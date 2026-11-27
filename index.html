@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copiar texto</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1a1c20; --muted:#6b7280; --accent:#2563eb; --ok:#16a34a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111317; --card:#1b1e24; --text:#f1f3f5; --muted:#9aa3af; --accent:#3b82f6; --ok:#22c55e; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:16px; }
+  .card { background:var(--card); border-radius:16px; padding:24px; width:100%; max-width:480px;
+          box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  h1 { font-size:14px; font-weight:600; color:var(--muted); margin:0 0 12px; text-transform:uppercase; letter-spacing:.05em; }
+  #texto { font-size:20px; line-height:1.4; word-break:break-all; padding:16px; border-radius:12px;
+           background:var(--bg); user-select:all; -webkit-user-select:all; margin-bottom:16px; }
+  button { width:100%; font-size:18px; font-weight:600; padding:16px; border:0; border-radius:12px;
+           background:var(--accent); color:#fff; cursor:pointer; }
+  button.ok { background:var(--ok); }
+  #aviso { margin-top:12px; font-size:14px; color:var(--muted); text-align:center; min-height:20px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Texto da tag</h1>
+  <div id="texto"></div>
+  <button id="btn" type="button">Copiar</button>
+  <div id="aviso"></div>
+</div>
+<script>
+  var params = new URLSearchParams(location.search);
+  var texto = params.get('t') || '';
+  var el = document.getElementById('texto');
+  var btn = document.getElementById('btn');
+  var aviso = document.getElementById('aviso');
+
+  if (!texto) {
+    el.textContent = 'Nenhum texto no link. Use ?t=SEU-TEXTO no final do endereço.';
+    btn.style.display = 'none';
+  } else {
+    el.textContent = texto;
+  }
+
+  function fallback() {
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    var s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    try { return document.execCommand('copy'); } catch (e) { return false; }
+  }
+
+  function feito(ok) {
+    if (ok) {
+      btn.textContent = 'Copiado!';
+      btn.classList.add('ok');
+      aviso.textContent = '';
+      setTimeout(function () { btn.textContent = 'Copiar'; btn.classList.remove('ok'); }, 2500);
+    } else {
+      aviso.textContent = 'Não foi possível copiar sozinho. O texto está selecionado: use "Copiar" do menu do celular.';
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(function () { feito(true); }, function () { feito(fallback()); });
+    } else {
+      feito(fallback());
+    }
+  });
+</script>
+</body>
+</html>
